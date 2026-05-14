@@ -66,6 +66,7 @@
   <button class="btn" onclick="logResult(1,3)">1/3</button>
   <button class="btn" onclick="logResult(2,3)">2/3</button>
   <button class="btn" onclick="logResult(2,2)">2/2</button>
+  <button onclick="exportCSV()">Export CSV</button>
 
 </div>
 
@@ -102,7 +103,8 @@ function logResult(successes, attemps) {
   import {
     getFirestore,
     collection,
-    addDoc
+    addDoc,
+    getDocs
   } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
   // Your web app's Firebase configuration
@@ -146,6 +148,42 @@ function logResult(successes, attemps) {
 
     }
   }
+  window.exportCSV = async function () {
+
+  console.log("Export started");
+
+  const querySnapshot = await getDocs(collection(db, "entries"));
+
+  console.log("Docs loaded:", querySnapshot.size);
+
+  const rows = [];
+  rows.push("Date,Level,Successes,Attempts");
+
+  querySnapshot.forEach((doc) => {
+  const data = doc.data();
+  
+    const date = new Date(data.timestamp)
+    .toISOString()
+    .split("T")[0];
+
+   rows.push(
+    `${date},${data.level},${data.successes},${data.attempts}`
+  );
+});
+const csvContent = rows.join("\n");
+
+const blob = new Blob([csvContent], { type: "text/csv" });
+const url = URL.createObjectURL(blob);
+
+const a = document.createElement("a");
+a.href = url;
+a.download = "rds_harvest.csv";
+a.click();
+
+URL.revokeObjectURL(url);
+
+console.log("CSV exported!");
+}
 </script>
 
 </body>
