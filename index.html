@@ -43,8 +43,23 @@
 <div class="container">
 
   <label>Level</label>
-  <select id="level">
-    <!-- 1–16 -->
+  <select id="levelSelect">
+  <option value=1>Level 1</option>
+  <option value=2>Level 2</option>
+  <option value=3>Level 3</option>
+  <option value=4>Level 4</option>
+  <option value=5>Level 5</option>
+  <option value=6>Level 6</option>
+  <option value=7>Level 7</option>
+  <option value=8>Level 8</option>
+  <option value=9>Level 9</option>
+  <option value=10>Level 10</option>
+  <option value=11>Level 11</option>
+  <option value=12>Level 12</option>
+  <option value=13>Level 13</option>
+  <option value=14>Level 14</option>
+  <option value=15>Level 15</option>
+  <option value=16>Level 16</option>
   </select>
 
   <button class="btn" onclick="logResult(0,3)">0/3</button>
@@ -53,19 +68,17 @@
   <button class="btn" onclick="logResult(2,2)">2/2</button>
 
 </div>
-<button onclick="downloadJSON()">Export debug JSON</button>
 
 <script>
 let data = [];
 
-const levelSelect = document.getElementById("level");
+const level = Number(document.getElementById("levelSelect").value);
 
 // fill levels 1–16
 for (let i = 1; i <= 16; i++) {
   const opt = document.createElement("option");
   opt.value = i;
   opt.textContent = i;
-  levelSelect.appendChild(opt);
 }
 
 function logResult(successes, attemps) {
@@ -80,17 +93,59 @@ function logResult(successes, attemps) {
   console.log("Logged:", entry);
 }
 
-function downloadJSON() {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
+</script>
 
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "drill_log.json";
-  a.click();
+<script type="module">
 
-  URL.revokeObjectURL(url);
-}
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+
+  import {
+    getFirestore,
+    collection,
+    addDoc
+  } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyCpHJAFgN62xPZf-qhtvQ5p6ACjBqfu8ac",
+    authDomain: "rdsharvest.firebaseapp.com",
+    projectId: "rdsharvest",
+    storageBucket: "rdsharvest.firebasestorage.app",
+    messagingSenderId: "118564331531",
+    appId: "1:118564331531:web:c66952ec63cf68ba95e70e"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+   // Tämä pitää funktion näkyvänä HTML-napeille
+  window.logResult = async function(successes, attempts) {
+
+    const level = Number(document.getElementById("levelSelect").value);
+
+    const entry = {
+      level: level,
+      successes: successes,
+      attempts: attempts,
+      timestamp: Date.now()
+    };
+
+    console.log("Sending:", entry);
+    console.log(level);
+    console.log(typeof level);
+
+    try {
+      await addDoc(collection(db, "entries"), entry);
+
+      console.log("Saved to Firestore!");
+
+    } catch (e) {
+
+      console.error("Firestore error:", e);
+
+    }
+  }
 </script>
 
 </body>
